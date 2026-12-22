@@ -1,413 +1,134 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Timer — Аукцион юзернеймов и NFT</title>
-  <style>
-    :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --card-light: #21262d;
-      --accent: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.35);
-      --danger: #ef4444;
-      --success: #10b981;
-      --gold: #f59e0b;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --border: #30363d;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding: 14px;
-      padding-bottom: 80px;
-      user-select: none;
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .logo {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .logo span {
-      background: linear-gradient(90deg, #3b82f6, #60a5fa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .balance-pill {
-      background: var(--card-light);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--gold);
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--card);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 10px;
-      border-radius: 9px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .section {
-      display: none;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    .lot-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-    }
-
-    .lot-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      text-transform: uppercase;
-    }
-
-    .badge-official {
-      background: rgba(59, 130, 246, 0.2);
-      color: #60a5fa;
-    }
-
-    .badge-user {
-      background: rgba(16, 185, 129, 0.2);
-      color: #34d399;
-    }
-
-    .timer-box {
-      background: #090d12;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-      margin: 12px 0;
-    }
-
-    .timer-status {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .timer-value {
-      font-size: 34px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .timer-value.urgent {
-      color: var(--danger);
-      animation: pulse 1s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.6; }
-    }
-
-    .lot-title {
-      font-size: 24px;
-      font-weight: 800;
-      text-align: center;
-      margin: 6px 0;
-      color: #fff;
-    }
-
-    .lot-sub {
-      text-align: center;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .price-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .price-item {
-      background: var(--card-light);
-      padding: 10px;
-      border-radius: 10px;
-      text-align: center;
-    }
-
-    .price-label {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .price-num {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .bid-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .custom-bid-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .input {
-      width: 100%;
-      background: #090d12;
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .input:focus {
-      border-color: var(--accent);
-    }
-
-    .btn-secondary {
-      background: var(--card-light);
-      color: #fff;
-      border: 1px solid var(--border);
-      padding: 0 16px;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 16px;
-      left: 14px;
-      right: 14px;
-      background: #1f2937;
-      border-left: 4px solid var(--success);
-      color: #fff;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-      display: none;
-      z-index: 100;
-    }
-
-    .history-box {
-      margin-top: 12px;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      padding: 4px 0;
-    }
-
-    .calc-preview {
-      background: var(--card-light);
-      border-radius: 10px;
-      padding: 12px;
-      margin: 12px 0;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Timer — Аукцион</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--light:#21262d;--acc:#3b82f6;--red:#ef4444;--grn:#10b981;--gold:#f59e0b;--txt:#f3f4f6;--mut:#9ca3af;--brd:#30363d}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--txt);padding:14px 14px 70px;user-select:none}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{font-size:22px;font-weight:800;color:#60a5fa}
+.pill{background:var(--light);border:1px solid var(--brd);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;color:var(--gold)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--card);padding:4px;border-radius:12px;border:1px solid var(--brd);margin-bottom:14px}
+.tab{background:none;border:none;color:var(--mut);padding:10px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer}
+.tab.act{background:var(--acc);color:#fff}
+.sec{display:none}.sec.act{display:block}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:16px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--mut)}
+.bdg{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(59,130,246,.2);color:#60a5fa}
+.bdg.u{background:rgba(16,185,129,.2);color:#34d399}
+.title{font-size:24px;font-weight:800;text-align:center;margin:4px 0}
+.sub{text-align:center;font-size:12px;color:var(--mut);margin-bottom:10px}
+.tbox{background:#090d12;border:1px solid var(--brd);border-radius:12px;padding:10px;text-align:center;margin-bottom:12px}
+.tstat{font-size:11px;color:var(--mut);margin-bottom:3px}
+.tval{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+.tval.urg{color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pitem{background:var(--light);padding:9px;border-radius:10px;text-align:center}
+.plbl{font-size:11px;color:var(--mut);margin-bottom:3px}
+.pnum{font-size:16px;font-weight:700;color:var(--gold)}
+.btn{width:100%;background:var(--acc);color:#fff;border:none;padding:12px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer}
+.row{display:flex;gap:8px;margin-top:8px}
+.inp{width:100%;background:#090d12;border:1px solid var(--brd);color:#fff;padding:10px;border-radius:10px;font-size:14px;outline:none}
+.btn2{background:var(--light);color:#fff;border:1px solid var(--brd);padding:0 14px;border-radius:10px;font-weight:600;cursor:pointer}
+.hist{margin-top:10px;border-top:1px solid var(--brd);padding-top:8px;font-size:12px;color:var(--mut)}
+.hrow{display:flex;justify-content:space-between;padding:3px 0}
+.toast{position:fixed;bottom:14px;left:14px;right:14px;background:#1f2937;border-left:4px solid var(--grn);color:#fff;padding:12px;border-radius:10px;font-size:13px;display:none;z-index:99}
+</style>
 </head>
 <body>
-
-  <div class="header">
-    <div class="logo">⏱ <span>TIMER</span></div>
-    <div class="balance-pill" id="userLabel">Аукцион • Гарант 5%</div>
+<div class="hdr"><div class="logo">⏱ TIMER</div><div class="pill">Гарант • Комиссия 5%</div></div>
+<div class="tabs">
+  <button class="tab act" onclick="sw('a')">🔥 Аукционы</button>
+  <button class="tab" onclick="sw('c')">➕ Выставить ник</button>
+</div>
+<div id="tab-a" class="sec act"><div id="list"></div></div>
+<div id="tab-c" class="sec">
+  <div class="card">
+    <h3 style="margin-bottom:6px">Выставить свой юзернейм</h3>
+    <p style="font-size:12px;color:var(--mut);margin-bottom:12px">Длина ника строго <b>4 или 5 символов</b>. При победе тебе 95%, гаранту 5%.</p>
+    <input id="nn" class="inp" placeholder="Ник без @ (4-5 букв)" maxlength="5" style="margin-bottom:10px">
+    <input id="np" class="inp" type="number" value="20" min="5" placeholder="Стартовая цена ⭐" style="margin-bottom:12px">
+    <button class="btn" onclick="addLot()">Запустить аукцион</button>
   </div>
-
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('auction')">🔥 Аукционы</button>
-    <button class="tab-btn" onclick="switchTab('create')">➕ Выставить ник</button>
-  </div>
-
-  <div id="tab-auction" class="section active">
-    <div id="lotsContainer"></div>
-  </div>
-
-  <div id="tab-create" class="section">
-    <div class="lot-card">
-      <h3 style="margin-bottom: 6px;">Выставить свой юзернейм</h3>
-      <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
-        Принимаются только короткие ники длиной <b>строго 4 или 5 символов</b>. Оплата через гаранта.
-      </p>
-
-      <label style="font-size: 12px; color: var(--muted);">Юзернейм (без @, 4–5 букв/цифр)</label>
-      <input type="text" id="newUsername" class="input" placeholder="Например: rywyn" maxlength="5" style="margin: 6px 0 12px 0;" oninput="updateFeeCalc()" />
-
-      <label style="font-size: 12px; color: var(--muted);">Стартовая цена (в Stars ⭐)</label>
-      <input type="number" id="newStartPrice" class="input" value="20" min="5" style="margin: 6px 0 12px 0;" oninput="updateFeeCalc()" />
-
-      <div class="calc-preview" id="feePreview">
-        Если лот купят за <b>100 ⭐</b>:<br>
-        • Тебе (продавцу 95%): <b style="color: var(--success);">95 ⭐</b><br>
-        • Комиссия гаранта Timer (5%): <b style="color: var(--gold);">5 ⭐</b>
-      </div>
-
-      <button class="btn-primary" style="width: 100%;" onclick="createLot()">Запустить аукцион</button>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    let lots = [
-      {
-        id: 1,
-        title: "@rywyn",
-        subtitle: "5 букв • Передача каналом через гаранта",
-        type: "official",
-        currentPrice: 10,
-        hasFirstBid: false,
-        phase: "waiting",
-        timeLeft: 300,
-        leader: "Нет ставок",
-        history: []
-      },
-      {
-        id: 2,
-        title: "@rihyr",
-        subtitle: "5 букв • Быстрый аукцион",
-        type: "official",
-        currentPrice: 10,
-        hasFirstBid: false,
-        phase: "waiting",
-        timeLeft: 300,
-        leader: "Нет ставок",
-        history: []
-      }
-    ];
-
-    function getMinNextBid(lot) {
-      if (!lot.hasFirstBid) return lot.currentPrice;
-      return Math.ceil(lot.currentPrice * 1.2);
+</div>
+<div id="toast" class="toast"></div>
+<script>
+let lots=[
+  {id:1,t:"@rywyn",s:"5 букв • Официальный лот",u:0,p:10,f:0,ph:"w",tl:300,ld:"Нет ставок",h:[]},
+  {id:2,t:"@rihyr",s:"5 букв • Официальный лот",u:0,p:10,f:0,ph:"w",tl:300,ld:"Нет ставок",h:[]}
+];
+const nxt=l=>l.f?Math.ceil(l.p*1.2):l.p;
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+function msg(txt,err){
+  const e=document.getElementById('toast');
+  e.innerText=txt;e.style.borderLeftColor=err?'var(--red)':'var(--grn)';e.style.display='block';
+  clearTimeout(window._tm);window._tm=setTimeout(()=>e.style.display='none',3500);
+}
+function sw(x){
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('act',(x==='a'&&i===0)||(x==='c'&&i===1)));
+  document.getElementById('tab-a').classList.toggle('act',x==='a');
+  document.getElementById('tab-c').classList.toggle('act',x==='c');
+}
+function bid(id,c){
+  const l=lots.find(x=>x.id===id);if(!l||l.ph==='end')return;
+  const m=nxt(l),v=c?parseInt(c,10):m;
+  if(isNaN(v)||v<m)return msg(`Минимум ${m} ⭐ (+20%)`,1);
+  const me="Игрок #"+Math.floor(100+Math.random()*899);
+  if(!l.f){
+    l.f=1;l.p=v;l.ph='5m';l.tl=300;l.ld=me;
+    l.h.unshift({u:me,a:v,n:"Старт 5 мин"});
+    msg(`Ставка ${v} ⭐! Таймер 5 минут запущен, рассылка отправлена.`);
+  }else{
+    const old=l.p,oldL=l.ld;
+    l.p=v;l.ph='45s';l.tl=45;l.ld=me;
+    l.h.unshift({u:me,a:v,n:"+20%"});
+    msg(`Ставка ${v} ⭐! Прошлые ${old} ⭐ возвращены (${oldL}). Таймер: 45 сек!`);
+  }
+  draw();
+}
+function addLot(){
+  const n=document.getElementById('nn').value.trim().replace(/^@/,'').toLowerCase();
+  const p=parseInt(document.getElementById('np').value,10);
+  if(!/^[a-z0-9]{4,5}$/.test(n))return msg("Ник должен быть 4 или 5 латинских букв/цифр!",1);
+  if(isNaN(p)||p<5)return msg("Стартовая цена от 5 ⭐",1);
+  lots.unshift({id:Date.now(),t:"@"+n,s:`${n.length} букв • Лот участника (гарант 5%)`,u:1,p:p,f:0,ph:"w",tl:300,ld:"Нет ставок",h:[]});
+  document.getElementById('nn').value='';msg(`Лот @${n} добавлен!`);sw('a');draw();
+}
+function draw(){
+  const box=document.getElementById('list');box.innerHTML='';
+  lots.forEach(l=>{
+    const m=nxt(l);
+    let st="Ждёт 1-ю ставку (потом пойдёт 5 мин)";
+    if(l.ph==='5m')st="Идёт стартовый отсчёт (5 мин)";
+    if(l.ph==='45s')st="⚡ БЫСТРЫЙ ФИНАЛ: 45 сек на перебитие!";
+    if(l.ph==='end')st="🏆 Аукцион завершён";
+    const hh=l.h.slice(0,3).map(x=>`<div class="hrow"><span>${x.u} (${x.n})</span><b>${x.a} ⭐</b></div>`).join('');
+    box.innerHTML+=`<div class="card">
+      <div class="top"><span class="bdg ${l.u?'u':''}">${l.u?'Лот участника • 5%':'Официальный'}</span><span>Лидер: ${l.ld}</span></div>
+      <div class="title">${l.t}</div><div class="sub">${l.s}</div>
+      <div class="tbox"><div class="tstat">${st}</div><div id="t-${l.id}" class="tval ${l.ph==='45s'&&l.tl<=15?'urg':''}">${fmt(l.tl)}</div></div>
+      <div class="grid"><div class="pitem"><div class="plbl">Текущая цена</div><div class="pnum">${l.p} ⭐</div></div><div class="pitem"><div class="plbl">Мин. ставка (+20%)</div><div class="pnum">${m} ⭐</div></div></div>
+      ${l.ph!=='end'?`<button class="btn" onclick="bid(${l.id})">${l.f?`Перебить за ${m} ⭐ (+20%)`:`Сделать 1-ю ставку ${m} ⭐`}</button>
+      <div class="row"><input id="i-${l.id}" class="inp" type="number" placeholder="Своя ставка от ${m} ⭐"><button class="btn2" onclick="bid(${l.id},document.getElementById('i-${l.id}').value)">ОК</button></div>`
+      :`<div style="text-align:center;padding:10px;background:rgba(16,185,129,.15);border-radius:10px;color:var(--grn);font-weight:700">Победитель: ${l.ld} (${l.p} ⭐)</div>`}
+      ${hh?`<div class="hist">${hh}</div>`:''}
+    </div>`;
+  });
+}
+setInterval(()=>{
+  let r=0;
+  lots.forEach(l=>{
+    if(l.ph==='5m'||l.ph==='45s'){
+      if(l.tl>0){l.tl--;const e=document.getElementById('t-'+l.id);if(e){e.innerText=fmt(l.tl);if(l.ph==='45s'&&l.tl<=15)e.classList.add('urg')}}
+      else{l.ph='end';r=1;msg(`🏆 Торги по ${l.t} окончены! Победил ${l.ld}`)}
     }
-
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    function showToast(msg, isError = false) {
-      const t = document.getElementById('toast');
-      t.innerText = msg;
-      t.style.borderLeftColor = isError ? 'var(--danger)' : 'var(--success)';
-      t.style.display = 'block';
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3500);
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      if (tab === 'auction') {
-        document.querySelectorAll('.tab-btn')[0].classList.add('active');
-        document.getElementById('tab-auction').classList.add('active');
-      } else {
-        document.querySelectorAll('.tab-btn')[1].classList.add('active');
-        document.getElementById('tab-create').classList.add('active');
-      }
-    }
-
-    function placeBid(lotId, customAmount = null) {
-      const lot = lots.find(l => l.id === lotId);
-      if (!lot || lot.phase === 'finished') return;
-
-      const minBid = getMinNextBid(lot);
-      const bid = customAmount !== null ? parseInt(customAmount, 10) : minBid;
-
-      if (isNaN(bid) || bid < minBid) {
+  });
+  if(r)draw();
+},1000);
+draw();
+</script>
+</body>
+</html>
