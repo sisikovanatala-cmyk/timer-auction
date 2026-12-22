@@ -15,7 +15,7 @@ from aiogram.types import (
 )
 
 # ================= НАСТРОЙКИ =================
-BOT_TOKEN = "ВСТАВЬ_СЮДА_ТОКЕН_ОТ_BOTFATHER"
+BOT_TOKEN = "9179934240:AAHLAAz1gM-fOvObAG_sQrhbRqsy8grh6J0"
 ADMIN_ID = 58324324
 WEBAPP_URL = "https://github.io"
 # =============================================
