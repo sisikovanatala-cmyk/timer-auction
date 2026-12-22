@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Timer — Аукцион юзернеймов и NFT</title>
-  <script src="https://telegram.org"></script>
   <style>
     :root {
       --bg: #0d1117;
@@ -153,7 +152,7 @@
     }
 
     .timer-value {
-      font-size: 32px;
+      font-size: 34px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--text);
@@ -307,7 +306,7 @@
 
   <div class="header">
     <div class="logo">⏱ <span>TIMER</span></div>
-    <div class="balance-pill" id="userLabel">Гость • Гарант 5%</div>
+    <div class="balance-pill" id="userLabel">Аукцион • Гарант 5%</div>
   </div>
 
   <div class="tabs">
@@ -315,12 +314,10 @@
     <button class="tab-btn" onclick="switchTab('create')">➕ Выставить ник</button>
   </div>
 
-  <!-- ВКЛАДКА АУКЦИОНОВ -->
   <div id="tab-auction" class="section active">
     <div id="lotsContainer"></div>
   </div>
 
-  <!-- ВКЛАДКА СОЗДАНИЯ ЛОТА (4-5 БУКВ) -->
   <div id="tab-create" class="section">
     <div class="lot-card">
       <h3 style="margin-bottom: 6px;">Выставить свой юзернейм</h3>
@@ -347,17 +344,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      const user = tg.initDataUnsafe?.user;
-      if (user) {
-        document.getElementById('userLabel').innerText = `@${user.username || user.first_name}`;
-      }
-    }
-
-    // Стартовые лоты (твои ники и пример NFT-подарка)
     let lots = [
       {
         id: 1,
@@ -366,7 +352,7 @@
         type: "official",
         currentPrice: 10,
         hasFirstBid: false,
-        phase: "waiting", // waiting | initial_5m | fast_45s | finished
+        phase: "waiting",
         timeLeft: 300,
         leader: "Нет ставок",
         history: []
@@ -387,7 +373,7 @@
 
     function getMinNextBid(lot) {
       if (!lot.hasFirstBid) return lot.currentPrice;
-      return Math.ceil(lot.currentPrice * 1.2); // Минимум +20%
+      return Math.ceil(lot.currentPrice * 1.2);
     }
 
     function formatTime(sec) {
@@ -412,3 +398,16 @@
         document.querySelectorAll('.tab-btn')[0].classList.add('active');
         document.getElementById('tab-auction').classList.add('active');
       } else {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('tab-create').classList.add('active');
+      }
+    }
+
+    function placeBid(lotId, customAmount = null) {
+      const lot = lots.find(l => l.id === lotId);
+      if (!lot || lot.phase === 'finished') return;
+
+      const minBid = getMinNextBid(lot);
+      const bid = customAmount !== null ? parseInt(customAmount, 10) : minBid;
+
+      if (isNaN(bid) || bid < minBid) {
